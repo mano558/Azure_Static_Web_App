@@ -35,7 +35,7 @@ test.describe('Accessibility Tests', () => {
 
     const logo = page.locator('img[alt="logo"]');
     await expect(logo).toBeVisible();
-    
+
     const altText = await logo.getAttribute('alt');
     expect(altText).toBe('logo');
   });
@@ -68,7 +68,7 @@ test.describe('Accessibility Tests', () => {
       const link = links.nth(i);
       const text = await link.textContent();
       const hasText = text && text.trim().length > 0;
-      
+
       if (!hasText) {
         // Prüfe, ob es ein Bild mit Alt-Text ist
         const img = link.locator('img');
@@ -89,10 +89,12 @@ test.describe('Accessibility Tests', () => {
 
     for (let i = 0; i < buttonCount; i++) {
       const button = buttons.nth(i);
-      const text = await button.textContent();
-      const ariaLabel = await button.getAttribute('aria-label');
-      
-      expect(text || ariaLabel).toBeTruthy();
+      const text = (await button.textContent())?.trim();
+      const ariaLabel = (await button.getAttribute('aria-label'))?.trim();
+
+      const hasVisibleTextOrAria =
+        !!(text && text.length > 0) || !!(ariaLabel && ariaLabel.length > 0);
+      expect(hasVisibleTextOrAria).toBeTruthy();
     }
   });
 
@@ -101,7 +103,7 @@ test.describe('Accessibility Tests', () => {
 
     // Tab durch die Elemente
     await page.keyboard.press('Tab');
-    
+
     // Fokussiertes Element sollte vorhanden sein
     const focusedElement = await page.evaluate(() => document.activeElement?.tagName);
     expect(focusedElement).toBeTruthy();
@@ -111,14 +113,14 @@ test.describe('Accessibility Tests', () => {
     await page.goto(`${BASE_URL}/calendar`);
 
     const searchInput = page.getByPlaceholder('Search by location');
-    
+
     // Fokussiere das Eingabefeld
     await searchInput.focus();
-    
+
     // Lösche und tippe neuen Text
     await page.keyboard.press('Control+A');
     await page.keyboard.type('London, UK');
-    
+
     const value = await searchInput.inputValue();
     expect(value).toBe('London, UK');
   });
@@ -126,11 +128,33 @@ test.describe('Accessibility Tests', () => {
   test('sollte keine leeren Links haben', async ({ page }) => {
     await page.goto(BASE_URL);
 
-    const emptyLinks = page.locator('a:not(:has-text(/./)):not(:has(img))');
-    const count = await emptyLinks.count();
-    
+    // Suche Links ohne sichtbaren Text und ohne Bilder mit Alt-Text
+    const links = page.locator('a');
+    const linkCount = await links.count();
+    const emptyLinks: string[] = [];
+
+    for (let i = 0; i < linkCount; i++) {
+      const link = links.nth(i);
+      const text = (await link.textContent())?.trim() || '';
+      const imgs = link.locator('img');
+      const imgCount = await imgs.count();
+      let hasImageWithAlt = false;
+      for (let j = 0; j < imgCount; j++) {
+        const alt = await imgs.nth(j).getAttribute('alt');
+        if (alt && alt.trim().length > 0) {
+          hasImageWithAlt = true;
+          break;
+        }
+      }
+
+      if (!text && !hasImageWithAlt) {
+        const href = await link.getAttribute('href');
+        emptyLinks.push(href || '<no-href>');
+      }
+    }
+
     // Sollte keine leeren Links ohne Text oder Bilder geben
-    expect(count).toBe(0);
+    expect(emptyLinks.length).toBe(0);
   });
 
   test('sollte Focus-Styles auf interaktiven Elementen haben', async ({ page }) => {
@@ -141,7 +165,7 @@ test.describe('Accessibility Tests', () => {
     await productsLink.focus();
 
     // Prüfe, ob das Element fokussiert ist
-    const isFocused = await productsLink.evaluate(el => el === document.activeElement);
+    const isFocused = await productsLink.evaluate((el) => el === document.activeElement);
     expect(isFocused).toBeTruthy();
   });
 
@@ -161,7 +185,9 @@ test.describe('Accessibility Tests', () => {
     expect(title).toBe('Calendar');
   });
 
-  test('sollte responsive Design für verschiedene Bildschirmgrößen unterstützen', async ({ page }) => {
+  test('sollte responsive Design für verschiedene Bildschirmgrößen unterstützen', async ({
+    page,
+  }) => {
     const viewports = [
       { width: 1920, height: 1080, name: 'Desktop Full HD' },
       { width: 1366, height: 768, name: 'Desktop Standard' },
@@ -169,7 +195,7 @@ test.describe('Accessibility Tests', () => {
       { width: 768, height: 1024, name: 'Tablet Portrait' },
       { width: 414, height: 896, name: 'Mobile Large' },
       { width: 375, height: 667, name: 'Mobile Medium' },
-      { width: 320, height: 568, name: 'Mobile Small' }
+      { width: 320, height: 568, name: 'Mobile Small' },
     ];
 
     for (const viewport of viewports) {
@@ -178,7 +204,7 @@ test.describe('Accessibility Tests', () => {
 
       // Hauptinhalt sollte immer sichtbar sein
       await expect(page.locator('text=API success..')).toBeVisible();
-      
+
       // Mindestens ein Produkt-Heading sollte sichtbar sein
       await expect(page.locator('h5:has-text("Products")')).toBeVisible();
     }
@@ -196,7 +222,7 @@ test.describe('Accessibility Tests', () => {
     for (let i = 0; i < Math.min(buttonCount, 3); i++) {
       const button = buttons.nth(i);
       const box = await button.boundingBox();
-      
+
       if (box) {
         // Mindestens 30x30px sollte es sein (etwas weniger streng als WCAG)
         expect(box.height).toBeGreaterThanOrEqual(30);

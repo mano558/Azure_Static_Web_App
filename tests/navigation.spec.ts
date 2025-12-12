@@ -19,7 +19,7 @@ test.describe('Navigation Tests', () => {
 
   test('sollte zwischen Homepage und Person API navigieren können', async ({ page }) => {
     await page.goto(BASE_URL);
-    
+
     // Navigiere zur Person API
     await page.locator('#link-display-api').click();
     await expect(page).toHaveURL(/\/api\/display\?/);
@@ -31,7 +31,7 @@ test.describe('Navigation Tests', () => {
 
   test('sollte zwischen Homepage und Calendar navigieren können', async ({ page }) => {
     await page.goto(BASE_URL);
-    
+
     // Navigiere zum Calendar
     await page.getByRole('link', { name: 'open' }).click();
     await expect(page).toHaveURL(`${BASE_URL}/calendar`);
@@ -42,7 +42,7 @@ test.describe('Navigation Tests', () => {
     await expect(page).toHaveTitle('Vanilla');
   });
 
-  test('sollte externe Links im Footer korrekt öffnen', async ({ page, context }) => {
+  test('sollte externe Links im Footer korrekt öffnen', async ({ page, _context }) => {
     await page.goto(BASE_URL);
 
     // GitHub Link
@@ -51,7 +51,10 @@ test.describe('Navigation Tests', () => {
 
     // Azure Link
     const azureLink = page.getByRole('link', { name: 'azure' });
-    await expect(azureLink).toHaveAttribute('href', 'https://azure.microsoft.com/en-us/products/app-service/static/');
+    await expect(azureLink).toHaveAttribute(
+      'href',
+      'https://azure.microsoft.com/en-us/products/app-service/static/'
+    );
   });
 
   test('sollte alle Login-Buttons die korrekten URLs haben', async ({ page }) => {
@@ -161,7 +164,7 @@ test.describe('Navigation Tests', () => {
 
   test('sollte Navigation ohne JavaScript-Fehler durchführen', async ({ page }) => {
     const messages: string[] = [];
-    page.on('console', msg => {
+    page.on('console', (msg) => {
       if (msg.type() === 'error') {
         messages.push(msg.text());
       }
@@ -175,10 +178,8 @@ test.describe('Navigation Tests', () => {
 
     // Erlaube bekannte Fehler (z.B. "Cannot read properties of null")
     // aber keine kritischen Fehler
-    const criticalErrors = messages.filter(msg => 
-      !msg.includes('identityProvider')
-    );
-    
+    const criticalErrors = messages.filter((msg) => !msg.includes('identityProvider'));
+
     expect(criticalErrors.length).toBe(0);
   });
 });
