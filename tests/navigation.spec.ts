@@ -42,7 +42,7 @@ test.describe('Navigation Tests', () => {
     await expect(page).toHaveTitle('Vanilla');
   });
 
-  test('sollte externe Links im Footer korrekt öffnen', async ({ page, _context }) => {
+  test('sollte externe Links im Footer korrekt öffnen', async ({ page, context: _context }) => {
     await page.goto(BASE_URL);
 
     // GitHub Link
