@@ -1,0 +1,50 @@
+{
+  "name": "azure-static-webapp-tests",
+  "version": "1.0.0",
+  "description": "Komplette Playwright Test-Suite für Azure Static Web App | with kind help of ai (Claude with integrated Docker Desktop MCP Toolkit [Playwright])",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:ui": "playwright test --ui",
+    "test:chrome": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
+    "test:webkit": "playwright test --project=webkit",
+    "test:mobile": "playwright test --project='Mobile Chrome' --project='Mobile Safari'",
+    "test:tablet": "playwright test --project=Tablet",
+    "test:homepage": "playwright test homepage.spec.ts",
+    "test:api": "playwright test api-products.spec.ts api-person.spec.ts",
+    "test:calendar": "playwright test calendar.spec.ts",
+    "test:navigation": "playwright test navigation.spec.ts",
+    "test:accessibility": "playwright test accessibility.spec.ts",
+    "test:performance": "playwright test performance.spec.ts",
+    "test:e2e": "playwright test e2e-integration.spec.ts",
+    "test:report": "playwright show-report",
+    "test:codegen": "playwright codegen https://calm-sand-05a7b1703.4.azurestaticapps.net",
+    "install:browsers": "playwright install"
+  },
+  "keywords": [
+    "playwright",
+    "testing",
+    "e2e",
+    "azure",
+    "static-web-app"
+  ],
+  "author": "mano558, kind help of ai (Claude with integrated Docker Desktop MCP Toolkit [Playwright]])",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^20.19.26",
+    "typescript": "^5.9.3"
+  },
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "dependencies": {
+    "playwright": "^1.57.0",
+    "playwright-core": "^1.57.0",
+    "undici-types": "^6.21.0"
+  },
+  "type": "commonjs"
+}
