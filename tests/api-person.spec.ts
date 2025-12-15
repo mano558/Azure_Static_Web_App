@@ -11,7 +11,7 @@ test.describe('Person API Tests', () => {
     expect(content).toBeTruthy();
 
     const data = JSON.parse(content!);
-    
+
     // Validiere Struktur
     expect(data).toHaveProperty('quote');
     expect(data).toHaveProperty('occupation');
@@ -86,11 +86,13 @@ test.describe('Person API Tests', () => {
     const testCases = [
       { name: 'John', age: 30, valid: true },
       { name: 'Jane', age: 25, valid: false },
-      { name: 'Test', age: 40, valid: true }
+      { name: 'Test', age: 40, valid: true },
     ];
 
     for (const testCase of testCases) {
-      await page.goto(`${BASE_URL}/api/display?name=${testCase.name}&age=${testCase.age}&valid=${testCase.valid}`);
+      await page.goto(
+        `${BASE_URL}/api/display?name=${testCase.name}&age=${testCase.age}&valid=${testCase.valid}`
+      );
       await page.waitForLoadState('networkidle');
 
       const content = await page.textContent('body');
@@ -104,13 +106,13 @@ test.describe('Person API Tests', () => {
 
   test('sollte von der Homepage zur Person API navigieren können', async ({ page }) => {
     await page.goto(BASE_URL);
-    
+
     // Klicke auf den GET Link
     await page.locator('#link-display-api').click();
-    
+
     // Prüfe, ob wir auf der richtigen Seite sind
     await expect(page).toHaveURL(/\/api\/display\?/);
-    
+
     // Prüfe, ob JSON-Daten geladen wurden
     const content = await page.textContent('body');
     expect(content).toContain('Saga Norén');
@@ -119,10 +121,10 @@ test.describe('Person API Tests', () => {
 
   test('sollte API direkt über Request aufrufen können', async ({ request }) => {
     const response = await request.get(`${BASE_URL}/api/display?name=TestUser&age=35&valid=true`);
-    
+
     expect(response.ok()).toBeTruthy();
     expect(response.status()).toBe(200);
-    
+
     const data = await response.json();
     expect(data.name).toBe('TestUser');
     expect(data.age).toBe('35');

@@ -134,4 +134,9 @@ dist
 .pnp.*
 
 
-!/node_modules/
+
+/node_modules/**
+.idea/**/**
+test-results/**/**
+playwright-report/**/**
+

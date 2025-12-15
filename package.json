@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Komplette Playwright Test-Suite für Azure Static Web App | with kind help of ai (Claude with integrated Docker Desktop MCP Toolkit [Playwright])",
   "scripts": {
+    "pretest": "npm run lint",
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "test:debug": "playwright test --debug",
@@ -21,7 +22,9 @@
     "test:e2e": "playwright test e2e-integration.spec.ts",
     "test:report": "playwright show-report",
     "test:codegen": "playwright codegen https://calm-sand-05a7b1703.4.azurestaticapps.net",
-    "install:browsers": "playwright install"
+    "install:browsers": "playwright install",
+    "lint": "eslint \"tests/**/*.ts\" --ext .ts",
+    "lint:fix": "eslint \"tests/**/*.ts\" --ext .ts --fix"
   },
   "keywords": [
     "playwright",
@@ -35,7 +38,13 @@
   "devDependencies": {
     "@playwright/test": "^1.57.0",
     "@types/node": "^20.19.26",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "eslint": "^8.50.0",
+    "@typescript-eslint/parser": "^6.9.0",
+    "@typescript-eslint/eslint-plugin": "^6.9.0",
+    "prettier": "^2.8.8",
+    "eslint-config-prettier": "^8.8.0",
+    "eslint-plugin-prettier": "^4.2.1"
   },
   "main": "index.js",
   "directories": {
